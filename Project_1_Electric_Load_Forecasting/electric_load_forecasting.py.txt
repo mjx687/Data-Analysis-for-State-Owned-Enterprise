@@ -1,0 +1,54 @@
+import os
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error
+
+# 路径准备
+BASE_DIR = os.path.dirname(__file__)
+DATA_PATH = os.path.join(BASE_DIR, "data", "PJME_hourly.csv")
+IMG_DIR = os.path.join(BASE_DIR, "images")
+os.makedirs(IMG_DIR, exist_ok=True)
+
+# 1) 读数据
+df = pd.read_csv(DATA_PATH, parse_dates=["Datetime"])
+df.fillna(method="ffill", inplace=True)
+
+# 2) 时间特征
+df["hour"] = df["Datetime"].dt.hour
+df["day"] = df["Datetime"].dt.day
+df["month"] = df["Datetime"].dt.month
+
+# 3) 趋势图
+plt.figure(figsize=(10,5))
+df.set_index("Datetime")["PJME_MW"].plot(title="电网负荷变化趋势（小时级）")
+plt.ylabel("MW")
+plt.tight_layout()
+plt.savefig(os.path.join(IMG_DIR, "load_trend_chart.png"))
+plt.close()
+
+# 4) 简单回归预测
+X = df[["hour","day","month"]]
+y = df["PJME_MW"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+preds = model.predict(X_test)
+
+rmse = mean_squared_error(y_test, preds, squared=False)
+print(f"[Project 1] RMSE: {rmse:.2f}")
+
+# 5) 预测 vs 实际（前200个点）
+plt.figure(figsize=(12,6))
+plt.plot(y_test.values[:200], label="真实值")
+plt.plot(preds[:200], label="预测值")
+plt.legend()
+plt.title("预测 vs 实际（样例段）")
+plt.tight_layout()
+plt.savefig(os.path.join(IMG_DIR, "prediction_vs_actual.png"))
+plt.close()
+
+print("[Project 1] Images saved to:", IMG_DIR)

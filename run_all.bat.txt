@@ -1,0 +1,16 @@
+@echo off
+setlocal
+
+REM 激活本地虚拟环境（若已在激活环境中运行，可忽略失败）
+if exist ".venv\Scripts\activate.bat" (
+  call .venv\Scripts\activate.bat
+)
+
+echo === Running Project 1: Electric Load Forecasting ===
+python Project_1_Electric_Load_Forecasting\electric_load_forecasting.py
+
+echo === Running Project 2: Telecom Churn Analysis ===
+python Project_2_Telecom_Churn_Analysis\telecom_churn_analysis.py
+
+echo === ALL DONE ===
+pause
